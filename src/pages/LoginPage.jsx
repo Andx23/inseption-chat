@@ -66,8 +66,8 @@ function LoginPage() {
     <>
       <Header />
 
-      <Container size={420} py="xl">
-        <Paper withBorder shadow="md" radius="md" p="xl">
+      <Container size={420} py="xl" className="auth-page">
+        <Paper withBorder shadow="md" radius="md" p="xl" className="auth-card">
           <Stack gap="md">
             <Title order={1} ta="center" size="h2">
               {t('login.title')}

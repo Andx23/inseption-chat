@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Hexlet Chat"
+    "name": "Inseption Chat"
   },
   "header": {
     "logout": "Log out"
@@ -69,7 +69,7 @@
     "backHome": "Back to home"
   },
   "chat": {
-    "title": "Chat App",
+    "title": "Inseption Chat",
     "loading": "Loading chat...",
     "loadError": "Unable to load chat data.",
     "newChannel": "+",

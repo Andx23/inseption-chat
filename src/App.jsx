@@ -30,9 +30,10 @@ import {
 } from './stores/useStores.js'
 import filterProfanity from './profanity.js'
 import Header from './components/Header.jsx'
+import MessageItem from './components/MessageItem.jsx'
 
 function App({ socket }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
@@ -184,6 +185,7 @@ function App({ socket }) {
     }
   }, [channels, activeChannel, setActiveChannel])
 
+ 
   // Conexión del navegador y Socket.IO.
   useEffect(() => {
     const handleConnect = () => {
@@ -226,6 +228,10 @@ function App({ socket }) {
       })
     }
 
+    if (navigator.onLine && !socket.connected) {
+      socket.connect()
+    }
+
     socket.on('connect', handleConnect)
     socket.on('disconnect', handleDisconnect)
     socket.on('connect_error', handleConnectError)
@@ -242,6 +248,7 @@ function App({ socket }) {
       window.removeEventListener('offline', handleOffline)
     }
   }, [socket, queryClient, t])
+
 
   // Eventos de actualización en tiempo real.
   useEffect(() => {
@@ -655,6 +662,7 @@ function App({ socket }) {
         mx="auto"
         bg="white"
         bd="1px solid var(--mantine-color-default-border)"
+        className="chat-shell"
       >
         <Paper
           component="aside"
@@ -662,6 +670,7 @@ function App({ socket }) {
           p="md"
           w={{ base: '100%', sm: 280 }}
           flex="0 0 auto"
+          className="chat-sidebar"
         >
           <Stack gap="md">
             <Group justify="space-between" align="center">
@@ -804,6 +813,7 @@ function App({ socket }) {
           mih={0}
           bg="gray.0"
           bd="0"
+          className="chat-main"
         >
           <Paper
             component="header"
@@ -811,6 +821,7 @@ function App({ socket }) {
             p="md"
             ta="center"
             bg="white"
+            className="chat-topbar"
           >
             <Title order={2} size="h3" mb={8}>
               {activeChannel
@@ -851,61 +862,17 @@ function App({ socket }) {
                   flex={1}
                   mih={0}
                   overflow="auto"
+                  className="message-feed"
                 >
-                  {visibleMessages.map((message) => {
-                    const isOwnMessage = message.username === username
-
-                    return (
-                      <Flex
-                        component="article"
-                        key={message.id}
-                        direction="column"
-                        radius="md"
-                        p="md"
-                        bd={`1px solid ${
-                          isOwnMessage
-                            ? 'var(--mantine-color-indigo-2)'
-                            : 'var(--mantine-color-default-border)'
-                        }`}
-                        bg={
-                          isOwnMessage
-                            ? 'var(--mantine-color-indigo-0)'
-                            : 'var(--mantine-color-white)'
-                        }
-                        alignSelf={isOwnMessage ? 'flex-end' : 'flex-start'}
-                        gap={10}
-                        w="fit-content"
-                        maw="min(80%, 460px)"
-                      >
-                        <Text
-                          size="xs"
-                          fw={700}
-                          ta="center"
-                          c="indigo"
-                        >
-                          {message.username || t('chat.unknownUser')}
-                        </Text>
-
-                        <Text size="sm" lh={1.5}>
-                          {message.body}
-                        </Text>
-
-                        <Text
-                          component="time"
-                          size="xs"
-                          c="dimmed"
-                          ta="right"
-                        >
-                          {message.createdAt
-                            ? new Date(message.createdAt).toLocaleTimeString(
-                                i18n.resolvedLanguage || 'en',
-                                { hour: '2-digit', minute: '2-digit' },
-                              )
-                            : t('chat.unavailableTime')}
-                        </Text>
-                      </Flex>
-                    )
-                  })}
+                  {visibleMessages.map((message) => (
+                    <MessageItem
+                      key={message.id}
+                      message={message}
+                      currentUsername={username}
+                      unknownUserLabel={t('chat.unknownUser')}
+                      unavailableTimeLabel={t('chat.unavailableTime')}
+                    />
+                  ))}
 
                   {visibleMessages.length === 0 && (
                     <Text c="dimmed" ta="center" m="auto">
@@ -921,6 +888,7 @@ function App({ socket }) {
                   gap="sm"
                   align="center"
                   onSubmit={handleSendMessage}
+                  className="chat-composer"
                 >
                   <TextInput
                     aria-label={t('chat.messageInputLabel')}

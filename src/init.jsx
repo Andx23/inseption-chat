@@ -1,4 +1,4 @@
-﻿
+
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
@@ -7,6 +7,7 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query'
 import './i18n/index.js'
+import './App.css'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import {
   ProtectedRoute,
@@ -22,6 +23,12 @@ const queryClient = new QueryClient()
 const init = async (socket) => {
   const authStore = createAuthStore()
   const chatStore = createChatStore()
+
+  socket.auth = (callback) => {
+    callback({
+      token: authStore.getState().token,
+    })
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -1,46 +1,71 @@
-# Aplicación Chat App
+# Inseption Chat
 
-[![hexlet-check](https://github.com/Andx23/frontend-project-139/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/Andx23/frontend-project-139/actions)
+Aplicación Full Stack de mensajería en tiempo real construida con React, Vite, Zustand, TanStack Query, Node.js, Express, Socket.IO y PostgreSQL (Neon).
 
-Construye una aplicación en tiempo real con React utilizando AJAX, REST, websockets, React (con hooks) + Zustand + TanStack Query + @mantine/form.
+## Funcionalidades
 
-Proyecto de aprendizaje de Códica: https://app.codica.la/programs/frontend
-Así debería funcionar: https://files.hexlet.app/a/t5ihxq
+- Registro e inicio de sesión con contraseñas cifradas y JWT.
+- API protegida mediante middleware JWT.
+- Canales persistentes: listar, crear, renombrar y eliminar. El canal `general` está protegido.
+- Mensajes persistentes y eventos en tiempo real mediante Socket.IO autenticado.
+- Interfaz responsive, temas claro/oscuro y filtro de palabras.
 
-## Stack
+## Requisitos
 
-- JavaScript
+- Node.js 22.22.2 (ver `.node-version`).
+- PostgreSQL; Neon es compatible.
 
-## Instalación
+## Configuración local
 
-<!-- Describa la instalación: clonación, dependencias, variables de entorno -->
+1. Copia `.env.example` como `.env` en la raíz del repositorio.
+2. Configura `DATABASE_URL`, `JWT_SECRET`, `PORT=5001` y `NODE_ENV=development`.
+3. Ejecuta `backend/database/schema.sql` en tu base de datos Neon.
+4. Instala dependencias del frontend: `npm ci`.
+5. Instala dependencias del backend: `npm --prefix backend ci`.
+6. Terminal 1: `npm --prefix backend run dev`.
+7. Terminal 2: `npm run dev`.
+8. Abre la URL local que indique Vite.
+
+En desarrollo, Vite reenvía `/api` y `/socket.io` al backend en `localhost:5001`.
+
+## Variables de entorno
+
+El archivo `.env` debe permanecer en la raíz y nunca debe subirse al repositorio.
+
+- `DATABASE_URL`: cadena de conexión PostgreSQL de Neon.
+- `JWT_SECRET`: secreto aleatorio largo (mínimo 32 caracteres; se recomienda 64 bytes aleatorios).
+- `PORT`: puerto del backend (local: `5001`; Render asigna el suyo).
+- `NODE_ENV`: `development` o `production`.
+- `FRONTEND_URL`: opcional, solo si el frontend se aloja en un origen diferente. En Render con frontend servido por Express en el mismo dominio no hace falta.
+
+Genera un secreto localmente con:
 
 ```bash
-git clone https://github.com/Andx23/frontend-project-139.git
-cd frontend-project-139
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
-## Uso
+No compartas ni publiques `.env`, contraseñas, cadenas de conexión o tokens. Si alguno se expuso, rótalo en el proveedor correspondiente.
 
-<!-- Agregue ejemplos de ejecución y una grabación de asciinema: esto es lo que miran los empleadores -->
+## Comprobaciones
 
----
+```bash
+npm run check
+```
 
-<details>
-<summary>Pruebas automáticas de Códica</summary>
+Este comando ejecuta ESLint, el build de Vite y la comprobación sintáctica del backend.
 
-Las pruebas se ejecutan en cada commit. El archivo `.github/workflows/hexlet-check.yml` es el responsable de ejecutarlas: no lo elimine ni lo renombre, y no cambie el nombre del repositorio.
+## Despliegue en Render
 
-</details>
+El archivo `render.yaml` configura un único servicio web Node:
 
-## Acerca de Códica
+- Instala dependencias de frontend y backend.
+- Construye `dist`.
+- Arranca Express, que sirve `dist`, la API REST y Socket.IO desde el mismo dominio.
 
-[Códica](https://app.codica.la/) es una escuela de programación: programas de aprendizaje propios con práctica, apoyo de mentores y proyectos reales que quedan en su currículum. Este repositorio es uno de esos proyectos.
+En Render configura las variables `DATABASE_URL` y `JWT_SECRET`. No configures `PORT`: Render la asigna automáticamente. Ejecuta `backend/database/schema.sql` en Neon antes de probar producción.
 
-## Aplicación desplegada
+Tras el despliegue, verifica `https://TU-SERVICIO.onrender.com/health`, el registro, el inicio de sesión, canales, mensajes y Socket.IO.
 
-Puedes probar la aplicación aquí:
+## Notas de entrega
 
-[Chat App — frontend-project-139](https://frontend-project-139.onrender.com/)
-
-Desarrollada con React, Vite y Socket.IO, con comunicación en tiempo real mediante canales y mensajes.
+El archivo de entrega no incluye `.env`, `node_modules`, `dist` ni `.git`. Instala dependencias con los comandos anteriores.

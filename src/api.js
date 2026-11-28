@@ -1,4 +1,3 @@
-
 const baseUrl = '/api/v1'
 const REQUEST_TIMEOUT = 15000
 
@@ -10,10 +9,7 @@ const request = async (path, token, options = {}) => {
   }
 
   const controller = new AbortController()
-
-  const timeoutId = setTimeout(() => {
-    controller.abort()
-  }, REQUEST_TIMEOUT)
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
 
   try {
     const response = await fetch(`${baseUrl}${path}`, {
@@ -22,17 +18,17 @@ const request = async (path, token, options = {}) => {
       signal: controller.signal,
     })
 
+    if (response.status === 204) return null
+
+    const data = await response.json().catch(() => ({}))
+
     if (!response.ok) {
-      const error = new Error(`Error HTTP: ${response.status}`)
+      const error = new Error(data.message || `Error HTTP: ${response.status}`)
       error.status = response.status
       throw error
     }
 
-    if (response.status === 204) {
-      return null
-    }
-
-    return await response.json()
+    return data
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error(
@@ -66,11 +62,8 @@ export const signup = (username, password) =>
     body: JSON.stringify({ username, password }),
   })
 
-export const getChannels = (token) =>
-  request('/channels', token)
-
-export const getMessages = (token) =>
-  request('/messages', token)
+export const getChannels = (token) => request('/channels', token)
+export const getMessages = (token) => request('/messages', token)
 
 export const createChannel = (token, name) =>
   request('/channels', token, {

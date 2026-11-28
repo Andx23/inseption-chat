@@ -1,4 +1,4 @@
-﻿
+
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
 import * as Sentry from '@sentry/react'
@@ -20,6 +20,7 @@ if (dsn) {
 
 const app = async () => {
   const socket = io({
+    autoConnect: false,
     reconnection: true,
     reconnectionAttempts: Infinity,
     reconnectionDelay: 1000,
