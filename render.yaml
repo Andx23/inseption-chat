@@ -1,9 +1,10 @@
+
 services:
   - type: web
     name: inseption-chat
     runtime: node
     plan: free
-    buildCommand: npm ci && npm --prefix backend ci && npm run build
+    buildCommand: npm ci --include=dev && npm --prefix backend ci --omit=dev && npm run build
     startCommand: npm --prefix backend start
     healthCheckPath: /health
     envVars:
